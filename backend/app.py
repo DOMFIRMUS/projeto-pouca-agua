@@ -22,14 +22,14 @@ from backend.database import (
     get_historico
 )
 from backend.models.irrigacao import CalculadorIrrigacao
-from models.irrigacao import CalculadorIrrigacao
+from backend.models.irrigacao import CalculadorIrrigacao
 import datetime
-from database import init_db, insert_leitura, get_ultima_leitura, update_leitura_status, get_historico, seed_culturas, get_culturas, get_projeto_metadados, get_bancos, insert_banco, delete_banco, insert_projeto
+from backend.database import init_db, insert_leitura, get_ultima_leitura, update_leitura_status, get_historico, seed_culturas, get_culturas, get_projeto_metadados, get_bancos, insert_banco, delete_banco, insert_projeto
 
 
-from database import obter_projeto_por_codigo, obter_resumo_hidraulico, init_db, insert_leitura, get_ultima_leitura, update_leitura_status, get_historico, seed_culturas, get_culturas, get_projeto_metadados, insert_projeto
-from database import init_db, obter_projeto_por_codigo, obter_resumo_hidraulico, insert_leitura, get_ultima_leitura, update_leitura_status, get_historico, seed_culturas, get_culturas, get_bancos, insert_banco, delete_banco
-from database import init_db, insert_leitura, get_ultima_leitura, update_leitura_status, get_historico, seed_culturas, get_culturas, insert_projeto
+from backend.database import obter_projeto_por_codigo, obter_resumo_hidraulico, init_db, insert_leitura, get_ultima_leitura, update_leitura_status, get_historico, seed_culturas, get_culturas, get_projeto_metadados, insert_projeto
+from backend.database import init_db, obter_projeto_por_codigo, obter_resumo_hidraulico, insert_leitura, get_ultima_leitura, update_leitura_status, get_historico, seed_culturas, get_culturas, get_bancos, insert_banco, delete_banco
+from backend.database import init_db, insert_leitura, get_ultima_leitura, update_leitura_status, get_historico, seed_culturas, get_culturas, insert_projeto
 
 app = Flask(__name__)
 CORS(app)
@@ -46,18 +46,7 @@ def criar_projeto():
         return jsonify({"erro": "O campo 'codigo_projeto' é obrigatório."}), 400
 
     try:
-        resultado = insert_projeto(
-            codigo_projeto=str(dados['codigo_projeto']),
-            nome_projeto=str(dados.get('nome_projeto', '')),
-            nome_propriedade=str(dados.get('nome_propriedade', '')),
-            nome_proprietario=str(dados.get('nome_proprietario', '')),
-            nome_projetista=str(dados.get('nome_projetista', '')),
-            identificacao=str(dados.get('identificacao', '')),
-            nome_codigo_subunidade=str(dados.get('nome_codigo_subunidade', '')),
-            area_total_irrigada=float(dados.get('area_total_irrigada', 0.0)),
-            area_subunidade=float(dados.get('area_subunidade', 0.0)),
-            data_elaboracao=str(dados.get('data_elaboracao', ''))
-        )
+        resultado = insert_projeto(dados)
         if resultado["status"] == "erro":
             return jsonify(resultado), 400
         return jsonify(resultado), 201
@@ -211,17 +200,6 @@ def obter_status():
             "numero_emissores_por_planta": np_emissores,
             "fracao_lixiviacao": fl,
             "irrigacao_total_necessaria_mm": itn
-            "evapotranspiracao_referencia_mm_dia": calc["eto"],
-            "capacidade_agua_disponivel_solo_mm": calc["cad"],
-            "irrigacao_real_necessaria_max_mm": calc["irn_max"],
-            "tempo_irrigacao_horas": calc["ti_horas"],
-            "numero_emissores_por_planta": calc["np_emissores"],
-            "tempo_irrigacao_calculado_minutos": calc["tempo_irrigacao_calculado_minutos"],
-            "fracao_lixiviacao": calc["fl"],
-            "irrigacao_total_necessaria_mm": calc["itn"],
-            "deficit_pressao_vapor_kpa": calc.get("deficit_pressao_vapor_kpa", 0.0)
-            "irrigacao_total_necessaria_mm": calc["itn"]
-            "irrigacao_total_necessaria_mm": calc["itn"],
         }
     }
 
@@ -334,9 +312,6 @@ def vincular_cultura(codigo_projeto):
     """
     Rotina 2 - Vínculo de Kc
     """
-@app.route('/api/hidraulica', methods=['POST'])
-def processar_hidraulica():
-    pass
 
 @app.route('/api/perda_carga', methods=['POST'])
 def perda_carga():
@@ -348,7 +323,6 @@ def perda_carga():
     if not projeto:
         return jsonify({"erro": "Projeto inexistente. Configure os metadados primeiro."}), 404
 
-    try:
         cultura_id = int(dados['cultura_id'])
         estagio_selecionado = str(dados['estagio_selecionado'])
 
@@ -449,40 +423,6 @@ def perda_carga():
 
     return jsonify({"erro": "Parâmetros não reconhecidos."}), 400
 
-        if not cultura_selecionada:
-            return jsonify({"erro": "Cultura inexistente."}), 404
-
-        vincular_cultura_projeto(codigo_projeto, cultura_id, estagio_selecionado)
-
-        kc_aplicado = calculador.definir_kc_por_estagio(
-            cultura_selecionada['kc_inicial'],
-            cultura_selecionada['kc_media'],
-            cultura_selecionada['kc_final'],
-            estagio_selecionado
-        )
-
-        return jsonify({
-            "status": "sucesso",
-            "mensagem": "Cultura vinculada com sucesso ao projeto",
-            "dados_vinculados": {
-                "codigo_projeto": codigo_projeto,
-                "cultura_id": cultura_id,
-                "estagio_selecionado": estagio_selecionado,
-                "kc_aplicado": kc_aplicado
-            }
-        }), 200
-        resultado = calculador.calcular_perda_carga(
-            diametro_mm,
-            vazao_gotejador_lh,
-            espacamento_m,
-            comprimento_m
-        )
-
-        if "erro" in resultado:
-            return jsonify(resultado), 400
-
-        return jsonify(resultado), 200
-
     # If neither branch condition is fully met, check if we are missing fields for profile classification
     if any(campo in dados for campo in ['So', 'k_linha', 'L_estimado']):
          return jsonify({"erro": "Os campos 'So', 'k_linha' e 'L_estimado' são obrigatórios."}), 400
@@ -530,10 +470,6 @@ def perda_carga():
                  return jsonify({"erro": "Os campos 'So', 'k_linha' e 'L_estimado' são obrigatórios."}), 400
             return jsonify({"erro": f"O campo '{campo}' é obrigatório."}), 400
 
-    except ValueError:
-        return jsonify({"erro": "Tipos de dados invalidos"}), 400
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
 
         return jsonify({"erro": "Todos os parâmetros devem ser números válidos."}), 400
 
@@ -582,15 +518,6 @@ def salvar_projeto_metadados():
     else:
         return jsonify({"erro": "O código do projeto já existe (restrição de unicidade)."}), 409
 
-@app.route('/api/culturas', methods=['GET'])
-def obter_culturas():
-    culturas = get_culturas()
-    return jsonify(culturas), 200
-
-@app.route('/api/culturas', methods=['GET'])
-def obter_culturas():
-    culturas = get_culturas()
-    return jsonify(culturas), 200
 
 @app.route('/api/classificar_perfil', methods=['POST'])
 @app.route('/api/hidraulica_classificacao', methods=['POST'])
@@ -746,11 +673,6 @@ def leitura_climatica():
     """
     Cálculo em Cadeia de ETo e Balanço de Radiação
     """
-        if "erro" in resultado:
-            return jsonify(resultado), 400
-
-        return jsonify(resultado), 200
-
     return jsonify({"erro": "Payload inválido. Envie os parâmetros para classificação de perfil ou perda de carga."}), 400
 
     # Advanced Flow: Pressure Profiles
@@ -825,137 +747,8 @@ def leitura_climatica():
 
     return jsonify({"erro": "Parâmetros não reconhecidos."}), 400
 
-    if not dados:
-        return jsonify({"erro": "Nenhum dado enviado"}), 400
-
-    campos_basicos = ['diametro_mm', 'vazao_gotejador_lh', 'espacamento_m', 'comprimento_m']
-    campos_avancados = ['So', 'k_linha', 'L_estimado']
-
-    tem_basico = all(campo in dados for campo in campos_basicos)
-    tem_avancado = all(campo in dados for campo in campos_avancados)
-
-    if not tem_basico and not tem_avancado:
-        return jsonify({"erro": "Parâmetros insuficientes. Envie os campos básicos ('diametro_mm', 'vazao_gotejador_lh', 'espacamento_m', 'comprimento_m') ou avançados ('So', 'k_linha', 'L_estimado')."}), 400
-
-    resposta = {}
-
-    if tem_basico:
-    if has_basic:
-        try:
-            diametro_mm = float(dados['diametro_mm'])
-            vazao_gotejador_lh = float(dados['vazao_gotejador_lh'])
-            espacamento_m = float(dados['espacamento_m'])
-            comprimento_m = float(dados['comprimento_m'])
-
-            resultado_basico = calculador.calcular_perda_carga(
-                diametro_mm, vazao_gotejador_lh, espacamento_m, comprimento_m
-            )
-            if "erro" in resultado_basico:
-                return jsonify(resultado_basico), 400
-            resposta.update(resultado_basico)
-        except ValueError:
-            return jsonify({"erro": "Todos os parâmetros básicos devem ser números válidos."}), 400
-
-    if not has_advanced and not has_basic:
-         return jsonify({"erro": "Parâmetros insuficientes para realizar cálculos hidráulicos."}), 400
-
-    return jsonify(resposta), 200
-
-@app.route('/api/hidraulica_legacy', methods=['POST'])
-def obter_hidraulica_legacy():
-    pass
-
-def classificar_perfil():
-    dados_recebidos = request.get_json()
-    if not dados_recebidos or 'So' not in dados_recebidos or 'k_linha' not in dados_recebidos or 'L_estimado' not in dados_recebidos:
-        return jsonify({"erro": "Os campos 'So', 'k_linha' e 'L_estimado' são obrigatórios."}), 400
-    else:
-        return jsonify({"erro": "O campo 'diametro_mm' é obrigatório."}), 400
-
-@app.route('/api/projetos', methods=['POST'])
-def salvar_projeto_metadados():
-    dados = request.get_json()
-    if not dados:
-        return jsonify({"erro": "Payload invalido"}), 400
-
-    try:
-        t_max = float(dados.get('t_max', 30.0))
-        t_min = float(dados.get('t_min', 20.0))
-        latitude = float(dados.get('latitude', -22.0))
-        mes_index = int(dados.get('mes_index', 1))
-
-        eto = calculador.calcular_eto_hargreaves(t_max, t_min, latitude, mes_index)
-
-        # Insert reading into historico_leitura
-        leitura_id = insert_leitura(
-            umidade=float(dados.get('ur_media', 60.0)),
-            temperatura_max=t_max,
-            temperatura_min=t_min,
-            eto_calculada=eto,
-            cad_calculada=0.0,
-            irn_calculada=0.0,
-            comprimento_lateral_m=0.0,
-            perda_carga_total_mca=0.0
-    if is_classificacao:
-        if 'So' not in dados or 'k_linha' not in dados or 'L_estimado' not in dados:
-            return jsonify({"erro": "Os campos 'So', 'k_linha' e 'L_estimado' são obrigatórios."}), 400
-        try:
-            So = float(dados['So'])
-            k_linha = float(dados['k_linha'])
-            L_estimado = float(dados['L_estimado'])
-            classificacao = calculador.classificar_perfil_pressao(So, k_linha, L_estimado)
-            resultado_final["classificacao"] = classificacao
-        except ValueError:
-            return jsonify({"erro": "Os valores de 'So', 'k_linha' e 'L_estimado' devem ser numéricos."}), 400
-
-    if tem_perda:
     return jsonify(resultado_final), 200
 
-    if has_basic:
-        resultado_final["classificacao"] = calculador.classificar_perfil_pressao(So, k_linha, L_estimado)
-
-    if is_perda_carga:
-        campos_obrigatorios = ['diametro_mm', 'vazao_gotejador_lh', 'espacamento_m', 'comprimento_m']
-        for campo in campos_obrigatorios:
-            if campo not in dados:
-                return jsonify({"erro": f"O campo '{campo}' é obrigatório."}), 400
-        try:
-            diametro_mm = float(dados['diametro_mm'])
-            vazao_gotejador_lh = float(dados['vazao_gotejador_lh'])
-            espacamento_m = float(dados['espacamento_m'])
-            comprimento_m = float(dados['comprimento_m'])
-            resultado = calculador.calcular_perda_carga(diametro_mm, vazao_gotejador_lh, espacamento_m, comprimento_m)
-            if "erro" in resultado:
-                return jsonify(resultado), 400
-            resultado_final.update(resultado)
-        except ValueError:
-            return jsonify({"erro": "Todos os parâmetros devem ser números válidos."}), 400
-
-    return jsonify(resultado_final), 200
-
-@app.route('/api/projetos', methods=['POST'])
-def criar_projeto():
-    dados = request.get_json()
-    if not dados or 'codigo_projeto' not in dados:
-        return jsonify({"erro": "O campo 'codigo_projeto' é obrigatório."}), 400
-
-    from backend.database import get_projeto_metadados, insert_projeto
-    projeto_existente = get_projeto_metadados(dados['codigo_projeto'])
-        resultado = calculador.calcular_perda_carga(
-            diametro_mm,
-            vazao_gotejador_lh,
-            espacamento_m,
-            comprimento_m
-        )
-
-        return jsonify({
-            "status": "sucesso",
-            "id": leitura_id,
-            "eto": eto
-        }), 201
-
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 400
 
 
 @app.route('/api/status', methods=['GET'])
@@ -1151,3 +944,81 @@ def calcular_e_salvar_area_sombreada(codigo_projeto):
 
     except Exception as e:
         return jsonify({'erro': 'Erro interno do servidor', 'detalhes': str(e)}), 500
+
+@app.route('/api/projetos/<string:codigo_projeto>/perdas-localizadas', methods=['POST'])
+def perdas_localizadas(codigo_projeto):
+    try:
+        dados = request.get_json()
+        if not dados:
+            return jsonify({'erro': 'Nenhum dado recebido'}), 400
+
+        required_fields = ['tipo_conexao', 'io_obstrucao', 'razao_areas', 'die_entrada', 'dis_saida', 'comprimento_lc', 'diametro_dt', 'velocidade_vt']
+        for field in required_fields:
+            if field not in dados:
+                return jsonify({'erro': f'Campo obrigatório faltando: {field}'}), 400
+
+        tipo_conexao = dados['tipo_conexao']
+        io_obstrucao = float(dados['io_obstrucao'])
+        razao_areas = float(dados['razao_areas'])
+        die_entrada = float(dados['die_entrada'])
+        dis_saida = float(dados['dis_saida'])
+        comprimento_lc = float(dados['comprimento_lc'])
+        diametro_dt = float(dados['diametro_dt'])
+        velocidade_vt = float(dados['velocidade_vt'])
+
+        # Validations
+        if die_entrada <= 0:
+            return jsonify({'erro': 'diâmetro de entrada não pode ser <= 0'}), 400
+
+        if any(v < 0 for v in [io_obstrucao, razao_areas, dis_saida, comprimento_lc, diametro_dt, velocidade_vt]):
+            return jsonify({'erro': 'Nenhum parâmetro numérico pode ser negativo'}), 400
+
+        # Check project exists
+        from backend.database import get_projeto_metadados, get_db_connection
+        projeto = get_projeto_metadados(codigo_projeto)
+        if not projeto:
+            return jsonify({'erro': 'Projeto não encontrado'}), 404
+
+        from backend.models.irrigacao import CalculadorIrrigacao
+        calculador = CalculadorIrrigacao()
+
+        # Calculate KL
+        kl_result = calculador.calcular_kl_localizado_emissor(tipo_conexao, io_obstrucao, razao_areas)
+        kl_localizado_final = kl_result['kl_localizado_final']
+
+        # Calculate Hfc
+        hfc_final = calculador.calcular_perda_conector_hfc(die_entrada, dis_saida, comprimento_lc, diametro_dt, velocidade_vt)
+
+        # Persist to DB
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute('''
+            INSERT INTO projeto_perdas_localizadas (
+                codigo_projeto, tipo_conexao, io_obstrucao, razao_areas, kl_localizado_final,
+                die_entrada, dis_saida, comprimento_lc, diametro_dt, velocidade_vt, hfc_final
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ''', (
+            codigo_projeto, tipo_conexao, io_obstrucao, razao_areas, kl_localizado_final,
+            die_entrada, dis_saida, comprimento_lc, diametro_dt, velocidade_vt, hfc_final
+        ))
+        conn.commit()
+        conn.close()
+
+        resultado = {
+            'status': 'sucesso',
+            'perdas_localizadas': {
+                'kl_localizado_final': kl_localizado_final,
+                'fora_da_faixa': kl_result.get('fora_da_faixa', False),
+                'hfc_final': hfc_final
+            }
+        }
+
+        return jsonify(resultado), 200
+
+    except ValueError as e:
+        return jsonify({'erro': 'Valores numéricos inválidos', 'detalhe': str(e)}), 400
+    except Exception as e:
+        return jsonify({'erro': 'Erro interno ao calcular perdas localizadas', 'detalhe': str(e)}), 500
+
+if __name__ == '__main__':
+    app.run(debug=True, port=5000)

@@ -3,6 +3,46 @@ import datetime
 
 class CalculadorIrrigacao:
 
+    def calcular_kl_localizado_emissor(self, tipo_conexao, io_obstrucao, razao_areas):
+        import math
+        if io_obstrucao <= 0:
+            return {'kl_localizado_final': 0.0, 'fora_da_faixa': False}
+
+        kl = 0.0
+        fora_da_faixa = False
+
+        if tipo_conexao == 'online':
+            if not (1.08 < razao_areas < 1.75):
+                fora_da_faixa = True
+            kl = 1.935 * math.pow(io_obstrucao, 0.595)
+        elif tipo_conexao == 'pastilha':
+            if not (1.08 < razao_areas < 1.89):
+                fora_da_faixa = True
+            kl = 1.383 * math.pow(io_obstrucao, 0.576)
+        elif tipo_conexao == 'bobi':
+            if not (1.07 < razao_areas < 1.89):
+                fora_da_faixa = True
+            kl = 1.230 * math.pow(io_obstrucao, 0.510)
+        else:
+            return {'kl_localizado_final': 0.0, 'fora_da_faixa': False}
+
+        return {'kl_localizado_final': round(kl, 4), 'fora_da_faixa': fora_da_faixa}
+
+    def calcular_perda_conector_hfc(self, d_ie, d_is, l_c, d_t, v_t):
+        import math
+        if d_ie <= 0:
+            return 0.0
+        if d_is < 0 or l_c < 0 or d_t < 0 or v_t < 0:
+            return 0.0
+
+        try:
+            hfc = 0.000141 * math.pow(d_ie, -5.739) * math.pow(d_is, 2.156) * math.pow(l_c, 0.925) * math.pow(d_t, 1.756) * math.pow(v_t, 1.971)
+            return round(hfc, 5)
+        except ValueError:
+            return 0.0
+
+
+
     def definir_kc_por_estagio(self, kc_inicial, kc_media, kc_final, estagio):
         if estagio == 'inicial':
             return kc_inicial
