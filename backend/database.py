@@ -42,14 +42,6 @@ def init_db():
 
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS historico_leitura (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-    conn = sqlite3.connect("irrigacao.db")
-    cursor = conn.cursor()
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS historico_leitura (
-
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS projeto_perdas_conexoes (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -68,7 +60,7 @@ def init_db():
             FOREIGN KEY (codigo_projeto) REFERENCES projetos_metadados(codigo_projeto)
         )
     ''')
-cursor.execute('''
+    cursor.execute('''
         CREATE TABLE IF NOT EXISTS projetos_metadados (
             codigo_projeto TEXT PRIMARY KEY,
             nome TEXT,
@@ -116,172 +108,18 @@ cursor.execute('''
             data_hora TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     ''')
-    """)
-    cursor.execute("""
-    """)
-    cursor.execute("PRAGMA table_info(historico_leitura)")
-    columns = [info[1] for info in cursor.fetchall()]
-    if 'codigo_projeto' not in columns:
-        cursor.execute('ALTER TABLE historico_leitura ADD COLUMN codigo_projeto TEXT')
-    cursor.execute("PRAGMA table_info(historico_leitura)")
-    columns = [info[1] for info in cursor.fetchall()]
-    if 'codigo_projeto' not in columns:
-        cursor.execute('ALTER TABLE historico_leitura ADD COLUMN codigo_projeto TEXT')
-    cursor.execute("""
 
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS culturas (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            nome TEXT NOT NULL,
-            kc_inicial REAL NOT NULL,
-            kc_media REAL NOT NULL,
-            kc_final REAL NOT NULL,
-            data_plantio DATE NOT NULL,
-            dias_fase_inicial INTEGER NOT NULL,
-            dias_meia_estacao INTEGER NOT NULL,
-            dias_fase_final INTEGER NOT NULL,
-            min_ce REAL,
-            max_ce REAL
-        )
-    ''')
 
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS projetos_metadados (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            codigo_projeto TEXT UNIQUE NOT NULL,
-            nome TEXT,
-            kc_inicial REAL,
-            kc_media REAL,
-            kc_final REAL,
-            data_plantio TEXT,
-            dias_fase_inicial INTEGER,
-            dias_meia_estacao INTEGER,
-            dias_fase_final INTEGER,
-            min_ce REAL DEFAULT 1.0,
-            max_ce REAL DEFAULT 3.0,
-            fator_f REAL DEFAULT 0.50
-        )
 
-            min_ce REAL DEFAULT 1.0,
-            max_ce REAL DEFAULT 3.0,
-            f_tab REAL
-        )
-    """)
 
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS bancos (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            nome TEXT NOT NULL,
-            taxa_mensal REAL NOT NULL
-        )
-    """)
 
     # Unified projetos_metadados schema incorporating all fields and the new audit fields for Ps
-    cursor.execute("""
-    """)
 
-    cursor.execute('''
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS projeto_hidraulica_lateral (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            codigo_projeto TEXT UNIQUE,
-            pressao_h REAL,
-            h_var_fraction REAL,
-            declividade_so REAL,
-            k_linha REAL,
-            l_estimado REAL,
-            razo_ponto_minimo_ell_l REAL,
-            lmax_perfil_ii_a REAL,
-            lmax_perfil_ii_b REAL,
-            perfil_pressao_tipo TEXT,
-            FOREIGN KEY (codigo_projeto) REFERENCES projetos_metadados(codigo_projeto)
-        )
-    """)
 
     # Unified projetos_metadados schema incorporating all fields and the new audit fields for Ps
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS projetos_metadados (
-            codigo_projeto TEXT PRIMARY KEY UNIQUE,
-            nome_projeto TEXT,
-            nome_propriedade TEXT,
-            nome_proprietario TEXT,
-            nome_projetista TEXT,
-            identificacao TEXT,
-            nome_codigo_subunidade TEXT,
-            area_total_irrigada REAL,
-            area_subunidade REAL,
-            codigo_subunidade TEXT,
-            area_total_irrigada REAL,
-            area_subunidade REAL,
-            data_elaboracao TEXT
-        )
-    """)
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS projetos_metadados (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            codigo_projeto TEXT UNIQUE NOT NULL,
-            nome_projeto TEXT,
-            nome_propriedade TEXT,
-            nome_proprietario TEXT,
-            nome_projetista TEXT,
-            data_elaboracao TEXT,
-            nome_codigo_subunidade TEXT,
-            largura INTEGER,
-            altura INTEGER,
-            profundidade INTEGER,
-            tipo_calculo_ps TEXT CHECK(tipo_calculo_ps IN ('faixa_sombreada', 'diametro_copa', NULL)),
-            ss_largura_faixa REAL,
-            dco_diametro_copa REAL,
-            ps_calculado REAL,
-            ps_calculado REAL
-            data_elaboracao TEXT,
-            largura INTEGER,
-            altura INTEGER,
-            profundidade INTEGER
-        )
-    ''')
 
-    cursor.execute('''
-            cultura_id INTEGER,
-            estagio_selecionado TEXT CHECK(estagio_selecionado IN ('inicial', 'meia_estacao', 'final')),
-            tipo_disposicao TEXT,
-            configuracao_linha TEXT,
-            parametro_alpha REAL,
-            condutividade_ko REAL,
-            profundidade_z REAL,
-            tipo_calculo TEXT,
-            rw_raio_umedecido REAL,
-            dw_diametro_molhado REAL,
-            pw_area_umedecida REAL,
-            ps_area_sombreada REAL,
-            cultura_id INTEGER,
-            FOREIGN KEY (cultura_id) REFERENCES culturas (id)
-            fator_f REAL,
-            precipitacao_efetiva REAL,
-            tipo_irrigacao TEXT,
-            cad_calculado REAL,
-            irn_calculada REAL
-        )
-    ''')
 
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS projeto_derivacao_trechos (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            codigo_projeto TEXT,
-            numero_trecho INTEGER,
-            vazao_trecho REAL,
-            comprimento_trecho REAL,
-            delta_z REAL,
-            diametro_teorico REAL,
-            diametro_comercial REAL,
-            hf_calculado REAL,
-            pressao_final REAL,
-            FOREIGN KEY(codigo_projeto) REFERENCES projetos_metadados(codigo_projeto)
-        )
-    ''')
 
-    conn.commit()
-    conn.close()
 
 def inserir_trechos_derivacao(codigo_projeto, trechos_db_formatados):
     conn = get_db_connection()
@@ -303,29 +141,9 @@ def inserir_trechos_derivacao(codigo_projeto, trechos_db_formatados):
 
     """)
     cursor.execute("""
-        CREATE TABLE IF NOT EXISTS projetos_metadados (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            codigo_projeto TEXT UNIQUE NOT NULL,
-            nome_projeto TEXT,
-            largura INTEGER,
-            altura INTEGER,
-            profundidade INTEGER
-        )
     """)
 
     cursor.execute("""
-        CREATE TABLE IF NOT EXISTS projeto_microirrigacao (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            codigo_projeto TEXT NOT NULL,
-            configuracao_linha TEXT,
-            tipo_disposicao TEXT,
-            condutividade_ko REAL,
-            parametro_alpha REAL,
-            vazao_q REAL,
-            f_ajustado REAL,
-            irn_max_calculada REAL,
-            FOREIGN KEY (codigo_projeto) REFERENCES projetos_metadados(codigo_projeto)
-        )
     """)
 
     cursor.execute('''
@@ -375,7 +193,6 @@ def inserir_trechos_derivacao(codigo_projeto, trechos_db_formatados):
 
     conn.commit()
     conn.close()
-    """)
     conn.commit()
     conn.close()
 
@@ -414,7 +231,6 @@ def update_area_sombreada_projeto(codigo_projeto, ps, tipo_calculo, ss_largura_f
         SET ps_area_sombreada = ?, tipo_calculo = ?, ss_largura_faixa = ?, dco_diametro_copa = ?
         WHERE codigo_projeto = ?
     ''', (ps, tipo_calculo, ss_largura_faixa, dco_diametro_copa, codigo_projeto))
-    """, (ps, tipo_calculo, ss_largura_faixa, dco_diametro_copa, codigo_projeto))
     conn.commit()
     conn.close()
 
@@ -469,53 +285,6 @@ def insert_projeto_metadados(codigo_projeto, nome_projeto, largura, altura, prof
         conn = sqlite3.connect("irrigacao.db")
         cursor = conn.cursor()
         cursor.execute("""
-            INSERT INTO projetos_metadados (codigo_projeto, nome_projeto, largura, altura, profundidade)
-            VALUES (?, ?, ?, ?, ?)
-        """, (codigo_projeto, nome_projeto, largura, altura, profundidade))
-            INSERT INTO projetos_metadados (
-                codigo_projeto, nome_projeto, nome_propriedade, nome_proprietario,
-                nome_projetista, identificacao, nome_codigo_subunidade, area_total_irrigada, area_subunidade, data_elaboracao
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (
-            codigo_projeto,
-            nome_projeto,
-            nome_propriedade,
-            nome_proprietario,
-            nome_projetista,
-            identificacao,
-            nome_codigo_subunidade,
-            area_total_irrigada,
-            area_subunidade,
-            data_elaboracao
-        ))
-        row_id = cursor.lastrowid
-        conn.commit()
-        return {"status": "sucesso", "id": row_id}
-    except sqlite3.IntegrityError:
-        return {"status": "erro", "mensagem": "Já existe um projeto com este código. O código do projeto deve ser único."}
-    except Exception:
-        cursor.execute("""
-            INSERT INTO projetos_metadados (
-                codigo_projeto, nome_projeto, nome_propriedade, nome_proprietario,
-                nome_projetista, codigo_subunidade, area_total_irrigada, area_subunidade, data_elaboracao
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (
-            dados.get('codigo_projeto'),
-            dados.get('nome_projeto'),
-            dados.get('nome_propriedade'),
-            dados.get('nome_proprietario'),
-            dados.get('nome_projetista'),
-            dados.get('codigo_subunidade'),
-            dados.get('area_total_irrigada'),
-            dados.get('area_subunidade'),
-            dados.get('data_elaboracao')
-        ))
-        conn.commit()
-        return True
-    except sqlite3.IntegrityError:
-        return False
-    finally:
-        conn.close()
 
 def get_projeto_metadados(codigo_projeto):
     conn = get_db_connection()
@@ -810,9 +579,6 @@ def seed_culturas():
             SELECT ?, ?, ?, ?, ?, ?, ?, ?
             WHERE NOT EXISTS (SELECT 1 FROM culturas WHERE nome = ?)
         """, cultura + (cultura[0],))
-            INSERT INTO culturas (nome, kc_inicial, kc_media, kc_final, data_plantio, dias_fase_inicial, dias_meia_estacao, dias_fase_final, min_ce, max_ce)
-            SELECT ?, ?, ?, ?, ?, ?, ?, ?, 1.0, 3.0
-            WHERE NOT EXISTS (SELECT 1 FROM culturas WHERE nome = ?)
         """, cultura + (cultura[0],))
 
 
@@ -913,13 +679,9 @@ def insert_banco(nome, taxa_mensal):
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("""
-        INSERT INTO bancos (nome, taxa_mensal)
-        VALUES (?, ?)
     """, (nome, taxa_mensal))
     cursor.execute('INSERT INTO bancos (nome, taxa_mensal) VALUES (?, ?)', (nome, taxa_mensal))
     cursor.execute("""
-        INSERT INTO culturas (nome, kc_inicial, kc_media, kc_final, data_plantio, dias_fase_inicial, dias_meia_estacao, dias_fase_final, min_ce, max_ce, f_tab)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (nome, kc_inicial, kc_media, kc_final, data_plantio, dias_fase_inicial, dias_meia_estacao, dias_fase_final, min_ce, max_ce, f_tab))
     row_id = cursor.lastrowid
 
@@ -988,33 +750,6 @@ def insert_projeto(dados):
     cursor = conn.cursor()
     try:
         cursor.execute("""
-            INSERT INTO projetos_metadados (
-                codigo_projeto, nome_projeto, nome_propriedade, nome_proprietario,
-                nome_projetista, codigo_subunidade, area_total_irrigada, area_subunidade, data_elaboracao
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (
-            dados.get('codigo_projeto'),
-            dados.get('nome_projeto'),
-            dados.get('nome_propriedade'),
-            dados.get('nome_proprietario'),
-            dados.get('nome_projetista'),
-            dados.get('codigo_subunidade'),
-            dados.get('area_total_irrigada'),
-            dados.get('area_subunidade'),
-            dados.get('data_elaboracao')
-        ))
-        import sqlite3
-        cursor.execute('''
-            INSERT INTO projetos_metadados (codigo_projeto, nome_projeto, nome_propriedade, nome_proprietario, nome_projetista, identificacao, nome_codigo_subunidade, area_total_irrigada, area_subunidade, data_elaboracao)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ''', (codigo_projeto, nome_projeto, nome_propriedade, nome_proprietario, nome_projetista, identificacao, nome_codigo_subunidade, area_total_irrigada, area_subunidade, data_elaboracao))
-        row_id = cursor.lastrowid
-        conn.commit()
-        return {"status": "sucesso", "id": row_id}
-    except sqlite3.IntegrityError:
-        return {"status": "erro", "mensagem": "Já existe um projeto com este código. O código do projeto deve ser único."}
-    finally:
-        conn.close()
 
 def insert_projeto_metadados(codigo_projeto, nome_projeto, largura, altura, profundidade):
     import sqlite3
@@ -1038,8 +773,6 @@ def insert_leitura(umidade, temperatura_max, temperatura_min, eto_calculada=0.0,
         INSERT INTO historico_leitura (umidade, temperatura_max, temperatura_min, eto_calculada, cad_calculada, irn_calculada, comprimento_lateral_m, perda_carga_total_mca)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     """, (umidade, temperatura_max, temperatura_min, eto_calculada, cad_calculada, irn_calculada, comprimento_lateral_m, perda_carga_total_mca))
-        INSERT INTO historico_leitura (umidade, temperatura_max, temperatura_min, eto_calculada, cad_calculada, irn_calculada, comprimento_lateral_m, perda_carga_total_mca, codigo_projeto)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (umidade, temperatura_max, temperatura_min, eto_calculada, cad_calculada, irn_calculada, comprimento_lateral_m, perda_carga_total_mca, codigo_projeto))
     row_id = cursor.lastrowid
 
@@ -1070,8 +803,6 @@ def get_projeto_metadados(codigo_projeto):
     cursor = conn.cursor()
     cursor.execute('SELECT * FROM historico_leitura ORDER BY data_hora DESC LIMIT 1')
     cursor.execute("""
-        SELECT * FROM historico_leitura
-        ORDER BY id DESC LIMIT 1
     """)
     cursor.execute('SELECT * FROM projetos_metadados WHERE codigo_projeto = ?', (codigo_projeto,))
     cursor.execute("SELECT * FROM historico_leitura ORDER BY id DESC LIMIT 1")
@@ -1104,9 +835,6 @@ def get_projeto(codigo_projeto):
     cursor.execute('SELECT * FROM projetos_metadados WHERE codigo_projeto = ?', (codigo_projeto,))
     row = cursor.fetchone()
     cursor.execute("""
-        UPDATE historico_leitura
-        SET status_solo = ?, tempo_irrigacao_calculado = ?, eto_calculada = ?, cad_calculada = ?, irn_calculada = ?, comprimento_lateral_m = ?, perda_carga_total_mca = ?
-        WHERE id = ?
     """, (status_solo, tempo_irrigacao_calculado, eto_calculada, cad_calculada, irn_calculada, comprimento_lateral_m, perda_carga_total_mca, leitura_id))
 
     cursor.execute("PRAGMA table_info(projetos_metadados)")
@@ -1138,8 +866,6 @@ def get_projetos():
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("""
-        SELECT * FROM historico_leitura
-        ORDER BY id DESC LIMIT 10
     """)
     cursor.execute("SELECT * FROM projetos_metadados")
 def get_historico(codigo_projeto=None):
@@ -1179,20 +905,6 @@ def salvar_dados_area_sombreada(codigo_projeto, nome_projeto, largura, altura, p
 
     try:
         cursor.execute("""
-            UPDATE projetos_metadados
-            SET tipo_calculo_ps = ?,
-                ss_largura_faixa = ?,
-                dco_diametro_copa = ?,
-                ps_calculado = ?
-            WHERE codigo_projeto = ?
-        """, (tipo_calculo, ss_largura, dco_diametro, ps_calculado, codigo_projeto))
-        conn.commit()
-        return True
-    except sqlite3.Error as e:
-        print(f"Database error in salvar_dados_area_sombreada: {e}")
-        return False
-    finally:
-        conn.close()
 
 def obter_projeto_por_codigo(codigo_projeto):
     conn = get_db_connection()
@@ -1261,29 +973,6 @@ def insert_projeto(dados):
 
 def salvar_dados_area_umedecida(codigo_projeto, dados):
     """
-    Atualiza os dados de área umedecida para um projeto existente na tabela projetos_metadados.
-    Retorna True se atualizou alguma linha, False caso contrário.
-    """
-    conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute("""
-        SELECT * FROM historico_leitura
-        WHERE codigo_projeto = ?
-        ORDER BY id DESC LIMIT 1
-    """, (codigo_projeto,))
-    row = cursor.fetchone()
-    cursor.execute('''
-        UPDATE projetos_metadados
-        SET tipo_disposicao = ?,
-            configuracao_linha = ?,
-            parametro_alpha = ?,
-            condutividade_ko = ?,
-            profundidade_z = ?,
-            rw_calculado = ?,
-            dw_calculado = ?,
-            pw_final = ?
-        WHERE codigo_projeto = ?
-    ''', (
         dados.get('tipo_disposicao'),
         dados.get('configuracao_linha'),
         dados.get('parametro_alpha'),
@@ -1293,39 +982,15 @@ def salvar_dados_area_umedecida(codigo_projeto, dados):
         dados.get('dw_calculado'),
         dados.get('pw_final'),
         codigo_projeto
-    ))
-    rows_affected = cursor.rowcount
 
-    cursor.execute("PRAGMA table_info(projetos_metadados)")
-    columns = [info[1] for info in cursor.fetchall()]
-    novas_colunas = {
-        'tipo_disposicao': 'TEXT',
-        'configuracao_linha': 'TEXT',
-        'parametro_alpha': 'REAL',
-        'condutividade_ko': 'REAL',
-        'profundidade_z': 'REAL',
-        'rw_calculado': 'REAL',
-        'dw_calculado': 'REAL',
-        'pw_final': 'REAL'
-    }
 
-    for col_name, col_type in novas_colunas.items():
         if col_name not in columns:
             cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col_name} {col_type}')
 
-    conn.commit()
 
-    conn.close()
-    return rows_affected > 0
-    if row:
         return dict(row)
-    return None
 
 
-def salvar_projeto_hidraulica_lateral(codigo_projeto, pressao_h, h_var_fraction, declividade_so, k_linha, l_estimado, razo_ponto, lmax_iia, lmax_iib, perfil_tipo):
-    conn = get_db_connection()
-    cursor = conn.cursor()
-    try:
         cursor.execute("INSERT INTO projeto_hidraulica_lateral (codigo_projeto, pressao_h, h_var_fraction, declividade_so, k_linha, l_estimado, razo_ponto_minimo_ell_l, lmax_perfil_ii_a, lmax_perfil_ii_b, perfil_pressao_tipo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(codigo_projeto) DO UPDATE SET pressao_h=excluded.pressao_h, h_var_fraction=excluded.h_var_fraction, declividade_so=excluded.declividade_so, k_linha=excluded.k_linha, l_estimado=excluded.l_estimado, razo_ponto_minimo_ell_l=excluded.razo_ponto_minimo_ell_l, lmax_perfil_ii_a=excluded.lmax_perfil_ii_a, lmax_perfil_ii_b=excluded.lmax_perfil_ii_b, perfil_pressao_tipo=excluded.perfil_pressao_tipo", (codigo_projeto, pressao_h, h_var_fraction, declividade_so, k_linha, l_estimado, razo_ponto, lmax_iia, lmax_iib, perfil_tipo))
         conn.commit()
         return True
@@ -1350,7 +1015,6 @@ def salvar_projeto_hidraulica_lateral(codigo_projeto, pressao_h, h_var_fraction,
         conn.commit()
         return True
     except Exception:
-    except:
         return False
     finally:
         conn.close()
@@ -1395,7 +1059,6 @@ def salvar_hidraulica_derivacao(codigo_projeto, declividade_derivacao, pressao_e
                                comprimento_total_l, vazao_ql, espacamento_sl, distancia_sl1,
                                variacao_hvar, estrategia_dimensionamento, zitterell_faixa_status):
 
-def salvar_perdas_conexoes(codigo_projeto, v_d, d_d, a_p, hfl_d, d_c, l_c, v_c, v_l, hfl_l, limites_status):
     conn = get_db_connection()
     cursor = conn.cursor()
 
@@ -1435,16 +1098,7 @@ def salvar_perdas_conexoes(codigo_projeto, v_d, d_d, a_p, hfl_d, d_c, l_c, v_c, 
         conn.close()
 
 def insert_projeto_hidraulica_lateral(codigo_projeto, k_linha, se_vazao, q_media, lmax_perfil_ii_c, perfil_pressao_tipo):
-            INSERT INTO projeto_perdas_conexoes
             (codigo_projeto, v_d, d_d, a_p, hfl_d, d_c, l_c, v_c, v_l, hfl_l, vilaca_limites_status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ''', (codigo_projeto, v_d, d_d, a_p, hfl_d, d_c, l_c, v_c, v_l, hfl_l, limites_status))
-        conn.commit()
-        return True
-    except sqlite3.Error as e:
-        return False
-    finally:
-        conn.close()
 
 def salvar_hidraulica_lateral(codigo_projeto, perfil_pressao, lmax, status):
     conn = get_db_connection()
@@ -1466,13 +1120,6 @@ def salvar_hidraulica_lateral(codigo_projeto, perfil_pressao, lmax, status):
         return True
     except sqlite3.Error as e:
         print(f"Database error in insert_projeto_hidraulica_lateral: {e}")
-            INSERT INTO projeto_hidraulica_lateral (codigo_projeto, perfil_pressao_final, lmax_final_calculado, denominador_seguro_status)
-            VALUES (?, ?, ?, ?)
-            ON CONFLICT(codigo_projeto) DO UPDATE SET
-                perfil_pressao_final = excluded.perfil_pressao_final,
-                lmax_final_calculado = excluded.lmax_final_calculado,
-                denominador_seguro_status = excluded.denominador_seguro_status
-        ''', (codigo_projeto, perfil_pressao, lmax, status))
         conn.commit()
         return True
     except sqlite3.Error as e:
@@ -1488,7 +1135,6 @@ def insert_banco(nome, taxa):
 def delete_banco(id):
     pass
 def get_projeto_hidraulica_lateral(codigo_projeto):
-def obter_hidraulica_lateral(codigo_projeto):
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute('SELECT * FROM projeto_hidraulica_lateral WHERE codigo_projeto = ?', (codigo_projeto,))
