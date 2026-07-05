@@ -1,0 +1,8 @@
+🎯 **What:**
+The vulnerability fixed was an overly permissive Cross-Origin Resource Sharing (CORS) policy. By calling `CORS(app)` without any configuration, `flask-cors` allowed requests from any origin (`*`) by default, exposing the API.
+
+⚠️ **Risk:**
+If left unfixed, attackers could host malicious scripts on other domains that force a victim's browser to make unauthorized requests to this API on the victim's behalf (Cross-Site Request Forgery via CORS misconfiguration). This can lead to sensitive data exposure or unauthorized actions being executed on the server.
+
+🛡️ **Solution:**
+The `CORS(app)` instantiation has been configured with `resources={r"/api/*": {"origins": ["http://localhost:3000", "http://127.0.0.1:3000"]}}`, restricting cross-origin access strictly to trusted domains typically used for the frontend application.
