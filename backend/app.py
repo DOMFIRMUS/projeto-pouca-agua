@@ -5,6 +5,7 @@ import math
 import os
 import sqlite3
 import json
+from flask_cors import CORS
 from flask import Flask, jsonify, request
 import sqlite3
 from backend.database import init_db, salvar_dados_solo_p58
@@ -13,7 +14,7 @@ from backend.models.irrigacao import CalculadorIrrigacao
 from backend.database import obter_projeto_por_codigo, salvar_projeto_hidraulica_lateral
 
 app = Flask(__name__)
-CORS(app)
+CORS(app, resources={r"/api/*": {"origins": ["http://localhost:3000", "http://127.0.0.1:3000"]}})
 
 @app.route('/api/projetos/<string:codigo_projeto>/linha-lateral-declive', methods=['POST'])
 def linha_lateral_declive_endpoint(codigo_projeto):
@@ -27,7 +28,7 @@ from backend.database import init_db, insert_leitura, get_ultima_leitura, update
 from backend.database import init_db, insert_leitura, get_ultima_leitura, update_leitura_status, get_historico, seed_culturas, get_culturas, insert_projeto
 
 app = Flask(__name__)
-CORS(app)
+CORS(app, resources={r"/api/*": {"origins": ["http://localhost:3000", "http://127.0.0.1:3000"]}})
 
 calculador = CalculadorIrrigacao()
 
