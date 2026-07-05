@@ -368,9 +368,12 @@ def inserir_trechos_derivacao(codigo_projeto, trechos_db_formatados):
         'pw_final': 'REAL'
     }
 
-    for col_name, col_type in novas_colunas.items():
-        if col_name not in columns:
-            cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col_name} {col_type}')
+    cols_to_add = [(col, tipo) for col, tipo in novas_colunas.items() if col not in columns]
+    if cols_to_add:
+        cursor.execute('BEGIN TRANSACTION')
+        for col, tipo in cols_to_add:
+            cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col} {tipo}')
+        cursor.execute('COMMIT')
     ''')
 
     conn.commit()
@@ -446,12 +449,15 @@ def insert_projeto(codigo_projeto, nome_projeto, nome_propriedade, nome_propriet
         'turno_rega_final': 'INTEGER',
         'etc_calculado': 'REAL'
     }
-    for col, tipo in novas_colunas.items():
-        if col not in columns:
+    cols_to_add = [(col, tipo) for col, tipo in novas_colunas.items() if col not in columns]
+    if cols_to_add:
+        cursor.execute('BEGIN TRANSACTION')
+        for col, tipo in cols_to_add:
             try:
                 cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col} {tipo}')
-            except Exception as e:
+            except Exception:
                 pass
+        cursor.execute('COMMIT')
 
     conn.commit()
 
@@ -829,9 +835,12 @@ def seed_culturas():
         'pw_final': 'REAL'
     }
 
-    for col_name, col_type in novas_colunas.items():
-        if col_name not in columns:
-            cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col_name} {col_type}')
+    cols_to_add = [(col, tipo) for col, tipo in novas_colunas.items() if col not in columns]
+    if cols_to_add:
+        cursor.execute('BEGIN TRANSACTION')
+        for col, tipo in cols_to_add:
+            cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col} {tipo}')
+        cursor.execute('COMMIT')
 
     conn.commit()
 
@@ -936,9 +945,12 @@ def insert_banco(nome, taxa_mensal):
         'pw_final': 'REAL'
     }
 
-    for col_name, col_type in novas_colunas.items():
-        if col_name not in columns:
-            cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col_name} {col_type}')
+    cols_to_add = [(col, tipo) for col, tipo in novas_colunas.items() if col not in columns]
+    if cols_to_add:
+        cursor.execute('BEGIN TRANSACTION')
+        for col, tipo in cols_to_add:
+            cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col} {tipo}')
+        cursor.execute('COMMIT')
 
     conn.commit()
 
@@ -963,9 +975,12 @@ def delete_banco(banco_id):
         'pw_final': 'REAL'
     }
 
-    for col_name, col_type in novas_colunas.items():
-        if col_name not in columns:
-            cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col_name} {col_type}')
+    cols_to_add = [(col, tipo) for col, tipo in novas_colunas.items() if col not in columns]
+    if cols_to_add:
+        cursor.execute('BEGIN TRANSACTION')
+        for col, tipo in cols_to_add:
+            cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col} {tipo}')
+        cursor.execute('COMMIT')
 
     conn.commit()
 
@@ -1056,9 +1071,12 @@ def insert_leitura(umidade, temperatura_max, temperatura_min, eto_calculada=0.0,
         'pw_final': 'REAL'
     }
 
-    for col_name, col_type in novas_colunas.items():
-        if col_name not in columns:
-            cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col_name} {col_type}')
+    cols_to_add = [(col, tipo) for col, tipo in novas_colunas.items() if col not in columns]
+    if cols_to_add:
+        cursor.execute('BEGIN TRANSACTION')
+        for col, tipo in cols_to_add:
+            cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col} {tipo}')
+        cursor.execute('COMMIT')
 
     conn.commit()
 
@@ -1122,9 +1140,12 @@ def get_projeto(codigo_projeto):
         'pw_final': 'REAL'
     }
 
-    for col_name, col_type in novas_colunas.items():
-        if col_name not in columns:
-            cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col_name} {col_type}')
+    cols_to_add = [(col, tipo) for col, tipo in novas_colunas.items() if col not in columns]
+    if cols_to_add:
+        cursor.execute('BEGIN TRANSACTION')
+        for col, tipo in cols_to_add:
+            cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col} {tipo}')
+        cursor.execute('COMMIT')
 
     conn.commit()
 
@@ -1309,9 +1330,12 @@ def salvar_dados_area_umedecida(codigo_projeto, dados):
         'pw_final': 'REAL'
     }
 
-    for col_name, col_type in novas_colunas.items():
-        if col_name not in columns:
-            cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col_name} {col_type}')
+    cols_to_add = [(col, tipo) for col, tipo in novas_colunas.items() if col not in columns]
+    if cols_to_add:
+        cursor.execute('BEGIN TRANSACTION')
+        for col, tipo in cols_to_add:
+            cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col} {tipo}')
+        cursor.execute('COMMIT')
 
     conn.commit()
 
