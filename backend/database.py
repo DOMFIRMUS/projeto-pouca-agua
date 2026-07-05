@@ -1134,15 +1134,7 @@ def get_projeto(codigo_projeto):
     return None
 
 def get_bancos():
-def get_projetos():
-    conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute("""
-        SELECT * FROM historico_leitura
-        ORDER BY id DESC LIMIT 10
-    """)
-    cursor.execute("SELECT * FROM projetos_metadados")
-def get_historico(codigo_projeto=None):
+
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute('SELECT * FROM bancos ORDER BY nome')
@@ -1355,11 +1347,6 @@ def salvar_projeto_hidraulica_lateral(codigo_projeto, pressao_h, h_var_fraction,
     finally:
         conn.close()
 
-def get_bancos():
-    return []
-
-def insert_banco(nome, taxa):
-    pass
 
 def salvar_dados_solo_irn(codigo_projeto, theta_cc, theta_pmp, fator_f, cad_calculado, irn_final, turno_rega_final):
     conn = get_db_connection()
@@ -1481,13 +1468,6 @@ def salvar_hidraulica_lateral(codigo_projeto, perfil_pressao, lmax, status):
     finally:
         conn.close()
 
-def get_bancos():
-    return []
-def insert_banco(nome, taxa):
-    pass
-def delete_banco(id):
-    pass
-def get_projeto_hidraulica_lateral(codigo_projeto):
 def obter_hidraulica_lateral(codigo_projeto):
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -1497,9 +1477,6 @@ def obter_hidraulica_lateral(codigo_projeto):
     if row:
         return dict(row)
     return None
-def get_bancos(): return []
-def insert_banco(*args, **kwargs): pass
-def delete_banco(*args, **kwargs): pass
 
 def get_db_connection():
     conn = sqlite3.connect("irrigacao.db")
