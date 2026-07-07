@@ -671,14 +671,11 @@ def seed_culturas():
             ('Cebola', 0.70, 1.05, 0.75, '2023-08-20', 15, 35, 40, 1.0, 2.0),
             ('Melancia', 0.40, 1.00, 0.75, '2023-09-05', 20, 30, 20, 1.0, 3.0)
         ]
-        for cultura in culturas:
-            cursor.execute("""
-                INSERT INTO culturas (nome, kc_inicial, kc_media, kc_final, data_plantio, dias_fase_inicial, dias_meia_estacao, dias_fase_final, min_ce, max_ce)
-                SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-                WHERE NOT EXISTS (SELECT 1 FROM culturas WHERE nome = ?)
-            ''', cultura + (cultura[0],))
+        cursor.executemany("""
+            INSERT OR IGNORE INTO culturas (nome, kc_inicial, kc_media, kc_final, data_plantio, dias_fase_inicial, dias_meia_estacao, dias_fase_final, min_ce, max_ce)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, culturas)
         conn.commit()
-            """, cultura + (cultura[0],))
 
     culturas = [
         ('Melancia', 0.40, 1.00, 0.75, '2023-09-01', 20, 50, 20, 0.4, 0.4),
