@@ -13,6 +13,58 @@ def get_db_connection():
     return conn
 
 
+def garantir_colunas_projetos_metadados(cursor):
+    cursor.execute("PRAGMA table_info(projetos_metadados)")
+    columns = [info[1] for info in cursor.fetchall()]
+    novas_colunas = {
+        'tipo_disposicao': 'TEXT',
+        'configuracao_linha': 'TEXT',
+        'parametro_alpha': 'REAL',
+        'condutividade_ko': 'REAL',
+        'profundidade_z': 'REAL',
+        'rw_calculado': 'REAL',
+        'dw_calculado': 'REAL',
+        'pw_final': 'REAL'
+    }
+
+    colunas_para_adicionar = [(col, tipo) for col, tipo in novas_colunas.items() if col not in columns]
+    if colunas_para_adicionar:
+        try:
+            cursor.execute("BEGIN TRANSACTION;")
+            for col, tipo in colunas_para_adicionar:
+                cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col} {tipo}')
+            cursor.execute("COMMIT;")
+        except Exception:
+            cursor.execute("ROLLBACK;")
+
+
+def garantir_colunas_adicionais_projetos_metadados(cursor):
+    cursor.execute("PRAGMA table_info(projetos_metadados)")
+    columns = [info[1] for info in cursor.fetchall()]
+    novas_colunas = {
+        'tipo_calculo_ps': 'TEXT CHECK(tipo_calculo_ps IN (\'faixa_sombreada\', \'diametro_copa\', NULL))',
+        'ss_largura_faixa': 'REAL',
+        'dco_diametro_copa': 'REAL',
+        'ps_calculado': 'REAL',
+        'theta_cc': 'REAL',
+        'theta_pmp': 'REAL',
+        'fator_f': 'REAL',
+        'cad_calculado': 'REAL',
+        'irn_final': 'REAL',
+        'turno_rega_final': 'INTEGER',
+        'etc_calculado': 'REAL'
+    }
+    colunas_para_adicionar = [(col, tipo) for col, tipo in novas_colunas.items() if col not in columns]
+    if colunas_para_adicionar:
+        try:
+            cursor.execute("BEGIN TRANSACTION;")
+            for col, tipo in colunas_para_adicionar:
+                cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col} {tipo}')
+            cursor.execute("COMMIT;")
+        except Exception:
+            cursor.execute("ROLLBACK;")
+
+
 def salvar_itn(codigo_projeto, cei, cee, fl_calculada, itn_final):
     conn = get_db_connection()
     cursor = conn.cursor()
@@ -355,22 +407,7 @@ def inserir_trechos_derivacao(codigo_projeto, trechos_db_formatados):
         )
     ''')
 
-    cursor.execute("PRAGMA table_info(projetos_metadados)")
-    columns = [info[1] for info in cursor.fetchall()]
-    novas_colunas = {
-        'tipo_disposicao': 'TEXT',
-        'configuracao_linha': 'TEXT',
-        'parametro_alpha': 'REAL',
-        'condutividade_ko': 'REAL',
-        'profundidade_z': 'REAL',
-        'rw_calculado': 'REAL',
-        'dw_calculado': 'REAL',
-        'pw_final': 'REAL'
-    }
-
-    for col_name, col_type in novas_colunas.items():
-        if col_name not in columns:
-            cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col_name} {col_type}')
+    garantir_colunas_projetos_metadados(cursor)
     ''')
 
     conn.commit()
@@ -816,22 +853,7 @@ def seed_culturas():
         """, cultura + (cultura[0],))
 
 
-    cursor.execute("PRAGMA table_info(projetos_metadados)")
-    columns = [info[1] for info in cursor.fetchall()]
-    novas_colunas = {
-        'tipo_disposicao': 'TEXT',
-        'configuracao_linha': 'TEXT',
-        'parametro_alpha': 'REAL',
-        'condutividade_ko': 'REAL',
-        'profundidade_z': 'REAL',
-        'rw_calculado': 'REAL',
-        'dw_calculado': 'REAL',
-        'pw_final': 'REAL'
-    }
-
-    for col_name, col_type in novas_colunas.items():
-        if col_name not in columns:
-            cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col_name} {col_type}')
+    garantir_colunas_projetos_metadados(cursor)
 
     conn.commit()
 
@@ -923,22 +945,7 @@ def insert_banco(nome, taxa_mensal):
     """, (nome, kc_inicial, kc_media, kc_final, data_plantio, dias_fase_inicial, dias_meia_estacao, dias_fase_final, min_ce, max_ce, f_tab))
     row_id = cursor.lastrowid
 
-    cursor.execute("PRAGMA table_info(projetos_metadados)")
-    columns = [info[1] for info in cursor.fetchall()]
-    novas_colunas = {
-        'tipo_disposicao': 'TEXT',
-        'configuracao_linha': 'TEXT',
-        'parametro_alpha': 'REAL',
-        'condutividade_ko': 'REAL',
-        'profundidade_z': 'REAL',
-        'rw_calculado': 'REAL',
-        'dw_calculado': 'REAL',
-        'pw_final': 'REAL'
-    }
-
-    for col_name, col_type in novas_colunas.items():
-        if col_name not in columns:
-            cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col_name} {col_type}')
+    garantir_colunas_projetos_metadados(cursor)
 
     conn.commit()
 
@@ -950,22 +957,7 @@ def delete_banco(banco_id):
     cursor = conn.cursor()
     cursor.execute('DELETE FROM bancos WHERE id = ?', (banco_id,))
 
-    cursor.execute("PRAGMA table_info(projetos_metadados)")
-    columns = [info[1] for info in cursor.fetchall()]
-    novas_colunas = {
-        'tipo_disposicao': 'TEXT',
-        'configuracao_linha': 'TEXT',
-        'parametro_alpha': 'REAL',
-        'condutividade_ko': 'REAL',
-        'profundidade_z': 'REAL',
-        'rw_calculado': 'REAL',
-        'dw_calculado': 'REAL',
-        'pw_final': 'REAL'
-    }
-
-    for col_name, col_type in novas_colunas.items():
-        if col_name not in columns:
-            cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col_name} {col_type}')
+    garantir_colunas_projetos_metadados(cursor)
 
     conn.commit()
 
@@ -1043,22 +1035,7 @@ def insert_leitura(umidade, temperatura_max, temperatura_min, eto_calculada=0.0,
     """, (umidade, temperatura_max, temperatura_min, eto_calculada, cad_calculada, irn_calculada, comprimento_lateral_m, perda_carga_total_mca, codigo_projeto))
     row_id = cursor.lastrowid
 
-    cursor.execute("PRAGMA table_info(projetos_metadados)")
-    columns = [info[1] for info in cursor.fetchall()]
-    novas_colunas = {
-        'tipo_disposicao': 'TEXT',
-        'configuracao_linha': 'TEXT',
-        'parametro_alpha': 'REAL',
-        'condutividade_ko': 'REAL',
-        'profundidade_z': 'REAL',
-        'rw_calculado': 'REAL',
-        'dw_calculado': 'REAL',
-        'pw_final': 'REAL'
-    }
-
-    for col_name, col_type in novas_colunas.items():
-        if col_name not in columns:
-            cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col_name} {col_type}')
+    garantir_colunas_projetos_metadados(cursor)
 
     conn.commit()
 
@@ -1109,22 +1086,7 @@ def get_projeto(codigo_projeto):
         WHERE id = ?
     """, (status_solo, tempo_irrigacao_calculado, eto_calculada, cad_calculada, irn_calculada, comprimento_lateral_m, perda_carga_total_mca, leitura_id))
 
-    cursor.execute("PRAGMA table_info(projetos_metadados)")
-    columns = [info[1] for info in cursor.fetchall()]
-    novas_colunas = {
-        'tipo_disposicao': 'TEXT',
-        'configuracao_linha': 'TEXT',
-        'parametro_alpha': 'REAL',
-        'condutividade_ko': 'REAL',
-        'profundidade_z': 'REAL',
-        'rw_calculado': 'REAL',
-        'dw_calculado': 'REAL',
-        'pw_final': 'REAL'
-    }
-
-    for col_name, col_type in novas_colunas.items():
-        if col_name not in columns:
-            cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col_name} {col_type}')
+    garantir_colunas_projetos_metadados(cursor)
 
     conn.commit()
 
@@ -1296,22 +1258,7 @@ def salvar_dados_area_umedecida(codigo_projeto, dados):
     ))
     rows_affected = cursor.rowcount
 
-    cursor.execute("PRAGMA table_info(projetos_metadados)")
-    columns = [info[1] for info in cursor.fetchall()]
-    novas_colunas = {
-        'tipo_disposicao': 'TEXT',
-        'configuracao_linha': 'TEXT',
-        'parametro_alpha': 'REAL',
-        'condutividade_ko': 'REAL',
-        'profundidade_z': 'REAL',
-        'rw_calculado': 'REAL',
-        'dw_calculado': 'REAL',
-        'pw_final': 'REAL'
-    }
-
-    for col_name, col_type in novas_colunas.items():
-        if col_name not in columns:
-            cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col_name} {col_type}')
+    garantir_colunas_projetos_metadados(cursor)
 
     conn.commit()
 
