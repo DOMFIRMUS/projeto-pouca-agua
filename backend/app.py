@@ -202,7 +202,7 @@ def _calcular_engenharia(temperatura_max, temperatura_min, umidade_atual, ce_agu
         deficit_vapor = calculador.calcular_deficit_vapor(es_calculado, ea_calculado)
 
         eto = calculador.calcular_eto_penman_monteith(
-            rn, g, t_media, u2, es_calculado, ea_calculado, delta, gama
+            rn, g, t_media, u2, es_calculado, ea_calculado, delta, gama)
         n_insolacao = request.args.get('n', default=8.0, type=float)
         ra = calculador.obter_radiacao_solar_ra(-22.0, dados_sistema["mes_atual"])
         N_max = calculador.obter_duracao_maxima_n(-22.0, dados_sistema["mes_atual"])
@@ -223,15 +223,12 @@ def _calcular_engenharia(temperatura_max, temperatura_min, umidade_atual, ce_agu
         gama = float(request.args.get('gama', 0.066))
 
         eto = calculador.calcular_eto_penman_monteith(
-            rn, g, t_media, u2, es, ea, delta, gama
-            mes_index=dados_sistema["mes_atual"]
-        )
+            rn, g, t_media, u2, es, ea, delta, gama)
     else:
         eto = calculador.calcular_eto_hargreaves(
             temperatura_max,
             temperatura_min,
             latitude=-22.0,
-            mes_index=dados_sistema["mes_atual"]
         )
 
     cad, irn_max = calculador.calcular_irn_e_cad(
@@ -343,7 +340,6 @@ def _calcular_engenharia(temperatura_max, temperatura_min, umidade_atual, ce_agu
         "analise": analise,
         "ti_horas": ti_horas,
         "np_emissores": np_emissores,
-        "tempo_irrigacao_calculado_minutos": tempo_irrigacao_calculado_minutos,
         "agenda_rega": agenda_rega,
         "comprimento_lateral_m": comprimento_lateral_m,
         "perda_carga_total_mca": perda_carga_total_mca,
@@ -470,7 +466,6 @@ def obter_status():
         "agenda_rega": calc["agenda_rega"],
         "turno_rega_max_dias": calc["turno_rega_max_dias"],
         "lamina_bruta_irrigacao_mm": calc["itn"],
-                        "metricas_tese": {
         "metricas_tese": {
             "radiacao_liquida_rn_mj_m2_dia": calc.get("rn", 0.0),
             "evapotranspiracao_referencia_mm_dia": calc.get("eto", 0.0),
@@ -480,82 +475,9 @@ def obter_status():
             "numero_emissores_por_planta": calc.get("np_emissores", 0),
             "tempo_irrigacao_calculado_minutos": calc.get("tempo_irrigacao_calculado_minutos", 0.0),
             "fracao_lixiviacao": calc.get("fl", 0.0),
-            "irrigacao_total_necessaria_mm": calc.get("itn" 0.0)
+            "irrigacao_total_necessaria_mm": calc.get("itn", 0.0)
         }
     }
-            "deficit_pressao_vapor_kpa": calc.get("deficit_pressao_vapor_kpa", 0.0),
-            "evapotranspiracao_referencia_mm_dia": eto,
-            "capacidade_agua_disponivel_solo_mm": cad,
-            "irrigacao_real_necessaria_max_mm": irn_max,
-            "tempo_irrigacao_calculado_minutos": max(tempo_estimado_minutos, 0.0),
-            "tempo_irrigacao_horas": ti_horas,
-            "numero_emissores_por_planta": np_emissores,
-            "fracao_lixiviacao": fl,
-            "irrigacao_total_necessaria_mm": itn,
-            "irrigacao_total_necessaria_mm": itn
-            "evapotranspiracao_referencia_mm_dia": calc["eto"],
-            "capacidade_agua_disponivel_solo_mm": calc["cad"],
-            "irrigacao_real_necessaria_max_mm": calc["irn_max"],
-            "tempo_irrigacao_horas": calc["ti_horas"],
-            "numero_emissores_por_planta": calc["np_emissores"],
-            "tempo_irrigacao_calculado_minutos": 0.0,
-            "fracao_lixiviacao": calc["fl"],
-            "irrigacao_total_necessaria_mm": calc["itn"],
-            "deficit_pressao_vapor_kpa": calc.get("deficit_pressao_vapor_kpa", 0.0),
-            "irrigacao_total_necessaria_mm": calc["itn"],
-            "evapotranspiracao_referencia_mm_dia": eto,
-            "capacidade_agua_disponivel_solo_mm": cad,
-            "irrigacao_real_necessaria_max_mm": irn_max,
-            "tempo_irrigacao_calculado_minutos": tempo_irrigacao_calculado_minutos,
-            "tempo_irrigacao_horas": ti_horas,
-            "numero_emissores_por_planta": np_emissores,
-            "tempo_irrigacao_calculado_minutos": tempo_irrigacao_calculado_minutos,
-            "fracao_lixiviacao": fl,
-            "fracao_lixiviacao": fl,
-            "tempo_irrigacao_horas": ti_horas,
-            "numero_emissores_por_planta": np_emissores,
-            "tempo_irrigacao_calculado_minutos": tempo_irrigacao_calculado_minutos,
-            "fracao_lixiviacao": fl,
-            "fracao_lixiviacao": fl,
-            "irrigacao_total_necessaria_mm": itn,
-            "tempo_irrigacao_calculado_minutos": tempo_irrigacao_calculado_minutos,
-            "tempo_irrigacao_calculado_minutos": tempo_irrigacao_calculado_minutos,
-            "tempo_irrigacao_horas": ti_horas,
-            "numero_emissores_por_planta": np_emissores,
-            "fracao_lixiviacao": fl,
-            "tempo_irrigacao_horas": ti_horas,
-            "numero_emissores_por_planta": np_emissores,
-            "fracao_lixiviacao": fl,
-            "fracao_lixiviacao": fl,
-            "fracao_lixiviacao": fl,
-            "fracao_lixiviacao": fl,
-            "tempo_irrigacao_calculado_minutos": tempo_irrigacao_calculado_minutos,
-            "fracao_lixiviacao": fl,
-            "fracao_lixiviacao": fl,
-            "fracao_lixiviacao": fl,
-            "fracao_lixiviacao": fl,
-            "tempo_irrigacao_calculado_minutos": tempo_irrigacao_calculado_minutos,
-            "fracao_lixiviacao": fl,
-            "fracao_lixiviacao": fl,
-            "irrigacao_total_necessaria_mm": itn,
-            "deficit_pressao_vapor_kpa": deficit_pressao_vapor_kpa,
-            "tempo_irrigacao_calculado_minutos": tempo_irrigacao_calculado_minutos,
-            "fracao_lixiviacao": fl,
-            "fracao_lixiviacao": fl,
-            "fracao_lixiviacao": fl,
-            "fracao_lixiviacao": fl,
-            "fracao_lixiviacao": fl,
-            "tempo_irrigacao_calculado_minutos": max(tempo_estimado_minutos, 0.0),
-            "fracao_lixiviacao": fl,
-            "fracao_lixiviacao": fl,
-            "irrigacao_total_necessaria_mm": itn,
-            "tempo_irrigacao_calculado_minutos": tempo_irrigacao_calculado_minutos,
-            "fracao_lixiviacao": fl,
-            "irrigacao_total_necessaria_mm": itn,
-            "delta_kPa": calc["delta_kPa"],
-            "pressao_atm_kPa": calc["pressao_atm_kPa"],
-            "deficit_pressao_vapor_kpa": calc.get("deficit_pressao_vapor_kpa", 0.0)
-        }
 
     if alerta_salinidade:
         response_json.update(alerta_salinidade)
@@ -704,7 +626,6 @@ def _calcular_engenharia(temperatura_max, temperatura_min, umidade_atual, ce_agu
         "analise": analise,
         "ti_horas": ti_horas,
         "np_emissores": np_emissores,
-        "tempo_irrigacao_calculado_minutos": tempo_irrigacao_calculado_minutos,
         "agenda_rega": agenda_rega,
         "comprimento_lateral_m": comprimento_lateral_m,
         "perda_carga_total_mca": perda_carga_total_mca
@@ -774,7 +695,6 @@ def _calcular_engenharia(temperatura_max, temperatura_min, umidade_atual, ce_agu
         "analise": analise,
         "ti_horas": ti_horas,
         "np_emissores": np_emissores,
-        "tempo_irrigacao_calculado_minutos": tempo_irrigacao_calculado_minutos,
         "agenda_rega": agenda_rega,
         "comprimento_lateral_m": comprimento_lateral_m,
         "perda_carga_total_mca": perda_carga_total_mca
@@ -862,16 +782,13 @@ def obter_historico():
 @app.route('/api/bancos', methods=['GET', 'POST'])
 def gerenciar_bancos():
     if request.method == 'GET':
+        pass
 
 
 @app.route('/api/hidraulica', methods=['POST'])
-def obter_hidraulica():
-    dados = request.get_json()
-    if not dados:
-        return jsonify({"erro": "Nenhum dado enviado"}), 400
 
-    if 'So' in dados and 'k_linha' in dados and 'L_estimado' in dados:
-def processar_hidraulica():
+def obter_hidraulica():
+    pass
     dados = request.get_json()
     if not dados:
         return jsonify({"erro": "Nenhum dado enviado"}), 400
@@ -888,7 +805,10 @@ def processar_hidraulica():
 
             resultado = calculador.calcular_perda_carga(
                 diametro_mm, vazao_gotejador_lh, espacamento_m, comprimento_m
-    if not dados: return jsonify({"erro": "Nenhum dado enviado"}), 400
+            )
+            return jsonify(resultado), 200
+        except Exception as e:
+            return jsonify({'erro': str(e)}), 400
     pass
 
 @app.route('/api/perda_carga', methods=['POST'])
@@ -1022,7 +942,6 @@ def perda_carga():
             resultado_final["classificacao"] = calculador.classificar_perfil_pressao(float(dados['So']), float(dados['k_linha']), float(dados['L_estimado']))
         except ValueError: return jsonify({"erro": "Os valores de 'So', 'k_linha' e 'L_estimado' devem ser numéricos."}), 400
     return jsonify(resultado_final), 200
-        return jsonify({"erro": "Nenhum parâmetro válido enviado."}), 400
 
     resultado_final = {}
 
@@ -1071,6 +990,7 @@ def salvar_projeto_metadados():
     campos_obrigatorios = ['codigo_projeto', 'nome_projeto', 'largura', 'altura', 'profundidade']
     for campo in campos_obrigatorios:
         if campo not in dados:
+            return jsonify({"erro": f"Campo obrigatório '{campo}' faltando."}), 400
         classificacao = calculador.classificar_perfil_pressao(So, k_linha, L_estimado)
         return jsonify({"classificacao": classificacao}), 200
 
@@ -1106,6 +1026,7 @@ def salvar_projeto_metadados():
     campos_obrigatorios = ['codigo_projeto', 'nome_projeto', 'largura', 'altura', 'profundidade']
     for campo in campos_obrigatorios:
         if campo not in dados:
+            return jsonify({"erro": f"Campo obrigatório '{campo}' faltando."}), 400
         pass # end if diametro_mm
 
     return jsonify({"erro": "Parâmetros não reconhecidos."}), 400
@@ -1264,7 +1185,8 @@ def hidraulica():
     if not dados:
         return jsonify({"erro": "Nenhum dado enviado"}), 400
 
-def processar_hidraulica():
+def obter_hidraulica():
+    pass
     dados = request.get_json()
 
     if not dados:
@@ -1286,7 +1208,8 @@ def processar_hidraulica():
              return jsonify({"erro": "Os campos 'So', 'k_linha' e 'L_estimado' são obrigatórios."}), 400
 @app.route('/api/classificar_perfil', methods=['POST'])
 @app.route('/api/hidraulica', methods=['POST'])
-def processar_hidraulica():
+def obter_hidraulica():
+    pass
 
 
 @app.route('/api/classificar_perfil', methods=['POST'])
@@ -1351,35 +1274,35 @@ def calcular_irn_projeto_p58(codigo_projeto):
         codigo_projeto, pressao_h, h_var_fraction, declividade_so, k_linha, l_estimado,
         razo_ponto_minimo, lmax_ii_a, lmax_ii_b, tipo_perfil
     )
-        payload = request.get_json() or {}
-        cc = payload.get("theta_cc")
-        pmp = payload.get("theta_pmp")
-        fator_f = payload.get("fator_f")
-        pe = payload.get("pe", 0.0)
-        tipo = payload.get("tipo_irrigacao", "total")
+    payload = request.get_json() or {}
+    cc = payload.get("theta_cc")
+    pmp = payload.get("theta_pmp")
+    fator_f = payload.get("fator_f")
+    pe = payload.get("pe", 0.0)
+    tipo = payload.get("tipo_irrigacao", "total")
 
-        if cc is None or pmp is None or fator_f is None or float(cc) < 0 or float(pmp) < 0 or float(fator_f) < 0:
-            return jsonify({"erro": "Dados de entrada invalidos ou negativos"}), 400
+    if cc is None or pmp is None or fator_f is None or float(cc) < 0 or float(pmp) < 0 or float(fator_f) < 0:
+        return jsonify({"erro": "Dados de entrada invalidos ou negativos"}), 400
 
-        conn = obter_conexao()
-        cursor = conn.cursor()
-        cursor.execute("SELECT profundidade_z FROM projetos_metadados WHERE codigo_projeto = ?", (codigo_projeto,))
-        row = cursor.fetchone()
-        conn.close()
+    conn = obter_conexao()
+    cursor = conn.cursor()
+    cursor.execute("SELECT profundidade_z FROM projetos_metadados WHERE codigo_projeto = ?", (codigo_projeto,))
+    row = cursor.fetchone()
+    conn.close()
 
-        if row is None:
-            return jsonify({"erro": "Projeto nao encontrado"}), 404
+    if row is None:
+        return jsonify({"erro": "Projeto nao encontrado"}), 404
 
-        z = row[0] if row[0] is not None else 0.40 # Fallback seguro de engenharia
+    z = row[0] if row[0] is not None else 0.40 # Fallback seguro de engenharia
 
-        calculador = CalculadorIrrigacao()
-        cad = calculador.calcular_cad(cc, pmp, z)
-        irn = calculador.calcular_irn_p58(cad, fator_f, pe, tipo)
+    calculador = CalculadorIrrigacao()
+    cad = calculador.calcular_cad(cc, pmp, z)
+    irn = calculador.calcular_irn_p58(cad, fator_f, pe, tipo)
 
-        salvar_dados_solo_p58(codigo_projeto, fator_f, pe, tipo, cad, irn)
+    salvar_dados_solo_p58(codigo_projeto, fator_f, pe, tipo, cad, irn)
 
-        return jsonify({
-            "status": "sucesso",
+    return jsonify({
+        "status": "sucesso",
             "metadados": resultado
         }), 200
     except Exception as e:
@@ -1431,7 +1354,7 @@ def calcular_area_sombreada_endpoint(codigo_projeto):
         return jsonify({"erro": str(e)}), 400
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    app.run(debug=False, port=5000)
 
 @app.route('/api/hidraulica', methods=['POST'])
 def leitura_climatica():
@@ -1696,7 +1619,6 @@ if __name__ == '__main__':
     mensagem_erro = ""
 
     # Verifica parâmetros de topografia / perfil (obter_hidraulica original)
-    if 'So' in dados and 'k_linha' in dados and 'L_estimado' in dados:
         try:
             So = float(dados['So'])
             k_linha = float(dados['k_linha'])
@@ -2002,13 +1924,13 @@ def vincular_cultura(codigo_projeto):
     }), 200
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    app.run(debug=False, port=5000)
     sucesso = insert_projeto(dados)
     if not sucesso:
         return jsonify({"erro": "Este Código já existe"}), 400
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=False)
 
 @app.route('/api/projetos/<string:codigo_projeto>/itn', methods=['POST'])
 def calcular_e_salvar_itn(codigo_projeto):
@@ -2248,7 +2170,6 @@ def _calcular_engenharia(temperatura_max, temperatura_min, umidade_atual, ce_agu
         "irn_max": irn_max,
         "ti_horas": ti_horas,
         "np_emissores": np_emissores,
-        "tempo_irrigacao_calculado_minutos": tempo_irrigacao_calculado_minutos,
         "agenda_rega": agenda_rega,
         "turno_rega_max_dias": turno_rega_max_dias,
         "fl": fl,
@@ -2365,10 +2286,10 @@ def calcular_e_salvar_area_sombreada(codigo_projeto):
     except Exception as e: return jsonify({"erro": f"Erro interno: {str(e)}"}), 500
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=False)
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=False)
         tipo_calculo = dados.get('tipo_calculo')
         if not tipo_calculo:
             return jsonify({'erro': 'Parâmetro tipo_calculo é obrigatório'}), 400
@@ -2488,6 +2409,7 @@ def otimizar_agricultura_familiar(codigo_projeto):
 @app.route('/api/bancos', methods=['GET', 'POST'])
 def listar_bancos():
     if request.method == 'GET':
+        pass
         bancos = get_bancos()
         return jsonify(bancos), 200
     else:
@@ -2752,7 +2674,7 @@ def salvar_microirrigacao(codigo_projeto):
     }), 200
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    app.run(debug=False, host='0.0.0.0', port=5000)
 
         return jsonify({
             'status': 'sucesso',
