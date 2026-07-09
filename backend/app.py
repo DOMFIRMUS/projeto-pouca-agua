@@ -7,7 +7,6 @@ import sqlite3
 import json
 from flask import Flask, jsonify, request
 from flask_cors import CORS
-import sqlite3
 from backend.database import init_db, salvar_dados_solo_p58
 from backend.models.irrigacao import CalculadorIrrigacao
 from backend.models.irrigacao import CalculadorIrrigacao
