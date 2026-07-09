@@ -169,12 +169,14 @@ class CalculadorIrrigacao:
         37.0: 45.37, 38.0: 45.96, 38.5: 46.26, 39.0: 46.56, 39.5: 46.85, 40.0: 47.15, 40.5: 47.46, 41.0: 47.76, 41.5: 48.06, 42.0: 48.37, 42.5: 48.68, 43.0: 48.99, 43.5: 49.30, 44.0: 49.61, 44.5: 49.92, 45.0: 50.24, 45.5: 50.56, 46.0: 50.87, 46.5: 51.19, 47.0: 51.51, 47.5: 51.84, 48.0: 52.16, 48.5: 52.49
     }
 
+    _CHAVES_STEFAN_BOLTZMANN_P52 = sorted(DADOS_STEFAN_BOLTZMANN_P52.keys())
+
     def obter_stefan_boltzmann(self, t_media):
         """
         Interpolação linear contínua para a Tabela 5.
         """
         # Trata limites absolutos se t_media for menor que o menor ou maior que o maior da tabela
-        keys = sorted(list(self.DADOS_STEFAN_BOLTZMANN_P52.keys()))
+        keys = self._CHAVES_STEFAN_BOLTZMANN_P52
         if t_media <= keys[0]:
             return self.DADOS_STEFAN_BOLTZMANN_P52[keys[0]]
         if t_media >= keys[-1]:
@@ -389,10 +391,6 @@ class CalculadorIrrigacao:
         """
         return round(es - ea, 4)
 
-    def calcular_eto_blaney_criddle(self, t_media, mes_index, latitude_sul=-22.0):
-    def calcular_eto_blaney_criddle(self, t_media, mes_index):
-        pass
-        pass
     def calcular_eto_blaney_criddle(self, t_media, mes_index, latitude_sul=20.0):
         """
         Baseado na Tabela 3 - Percentagem diária de horas anuais de luz solar (P) para Latitude Sul.
@@ -1711,6 +1709,8 @@ class CalculadorIrrigacao:
                 'variacao_hvar': hvar_limite
             },
             'estrategia_dimensionamento': estrategia
+        }
+
     def calcular_et_consorcio(self, eto, kl, lista_culturas):
         """
         Calcula a Evapotranspiração para Consórcio de Culturas da Agricultura Familiar.
@@ -1788,6 +1788,8 @@ class CalculadorIrrigacao:
         return {
             "turnos_bomba": turnos,
             "vazao_total_lh": round(vazao_total, 2)
+        }
+
     def resolver_lmax_perfil_iii(self, pressao_h, h_var_fraction, k_linha, declividade_so, max_iter=300, tol=1e-4):
         """
         Solver Iterativo Numérico para o Perfil Tipo III (Equação 67 - Pág. 72).
@@ -1898,11 +1900,15 @@ class CalculadorIrrigacao:
             "raw": round(raw, 2),
             "turno_rega": int(turno_rega),
             "irn": round(irn, 2)
+        }
+
     TABELA_STEFAN_BOLTZMANN = { 1.0: 27.70, 1.5: 27.90, 2.0: 28.11, 2.5: 28.31, 3.0: 28.52, 3.5: 28.72, 4.0: 28.93, 4.5: 29.14, 17.0: 34.75, 17.5: 34.99, 18.0: 35.24, 18.5: 35.48, 19.0: 35.72, 19.5: 35.97, 20.0: 36.21, 20.5: 36.46, 33.0: 43.08, 33.5: 43.36, 34.0: 43.64, 34.5: 43.93, 35.0: 44.21, 35.5: 44.50, 36.0: 44.79, 36.5: 45.08 }
+
+    _CHAVES_STEFAN_BOLTZMANN = sorted(TABELA_STEFAN_BOLTZMANN.keys())
 
     def obter_stefan_boltzmann(self, t_celsius):
         t = float(t_celsius)
-        chaves = sorted(self.TABELA_STEFAN_BOLTZMANN.keys())
+        chaves = self._CHAVES_STEFAN_BOLTZMANN
         if t <= chaves[0]: return self.TABELA_STEFAN_BOLTZMANN[chaves[0]]
         if t >= chaves[-1]: return self.TABELA_STEFAN_BOLTZMANN[chaves[-1]]
         for i in range(len(chaves) - 1):
