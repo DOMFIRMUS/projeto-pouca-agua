@@ -1,6 +1,5 @@
 # backend/app.py
 # -*- coding: utf-8 -*-
-import math
 # backend/app.py
 import os
 import sqlite3
@@ -686,7 +685,7 @@ def _calcular_engenharia(temperatura_max, temperatura_min, umidade_atual, ce_agu
     altitude_m = dados_sistema.get("altitude_m", 500.0)
     ra = calculador.obter_radiacao_solar_ra(-22.0, dados_sistema["mes_atual"])
     rso = calculador.calcular_rso(altitude_m, ra)
-    rs = 0.16 * math.sqrt(max(0.1, temperatura_max - temperatura_min)) * ra
+    rs = 0.16 * (max(0.1, temperatura_max - temperatura_min)) ** 0.5 * ra
     rns = calculador.calcular_rns(rs)
     ea_val = ea if 'ea' in locals() else 1.5
     rnl = calculador.calcular_rnl(temperatura_max, temperatura_min, ea_val, rs, rso)
