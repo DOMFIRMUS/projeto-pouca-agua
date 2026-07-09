@@ -749,11 +749,10 @@ def seed_culturas():
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1.0, 3.0)
     """, culturas)
     conn.commit()
-    for cultura in culturas:
-        cursor.execute("""
+    cursor.executemany("""
         INSERT OR IGNORE INTO culturas (nome, kc_inicial, kc_media, kc_final, data_plantio, dias_fase_inicial, dias_meia_estacao, dias_fase_final)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    """, culturas)
+    """, [c[:8] for c in culturas])
     conn.commit()
     if count == 0:
 #        culturas = [
