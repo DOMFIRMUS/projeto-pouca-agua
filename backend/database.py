@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import re
 import sqlite3
 from flask import current_app
 import os
@@ -370,6 +371,8 @@ def inserir_trechos_derivacao(codigo_projeto, trechos_db_formatados):
 
     for col_name, col_type in novas_colunas.items():
         if col_name not in columns:
+            if not re.match(r'^[a-zA-Z0-9_]+$', col_name):
+                continue
             cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col_name} {col_type}')
     ''')
 
@@ -449,6 +452,8 @@ def insert_projeto(codigo_projeto, nome_projeto, nome_propriedade, nome_propriet
     for col, tipo in novas_colunas.items():
         if col not in columns:
             try:
+                if not re.match(r'^[a-zA-Z0-9_]+$', col):
+                    continue
                 cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col} {tipo}')
             except Exception as e:
                 pass
@@ -831,6 +836,8 @@ def seed_culturas():
 
     for col_name, col_type in novas_colunas.items():
         if col_name not in columns:
+            if not re.match(r'^[a-zA-Z0-9_]+$', col_name):
+                continue
             cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col_name} {col_type}')
 
     conn.commit()
@@ -938,6 +945,8 @@ def insert_banco(nome, taxa_mensal):
 
     for col_name, col_type in novas_colunas.items():
         if col_name not in columns:
+            if not re.match(r'^[a-zA-Z0-9_]+$', col_name):
+                continue
             cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col_name} {col_type}')
 
     conn.commit()
@@ -965,6 +974,8 @@ def delete_banco(banco_id):
 
     for col_name, col_type in novas_colunas.items():
         if col_name not in columns:
+            if not re.match(r'^[a-zA-Z0-9_]+$', col_name):
+                continue
             cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col_name} {col_type}')
 
     conn.commit()
@@ -1058,6 +1069,8 @@ def insert_leitura(umidade, temperatura_max, temperatura_min, eto_calculada=0.0,
 
     for col_name, col_type in novas_colunas.items():
         if col_name not in columns:
+            if not re.match(r'^[a-zA-Z0-9_]+$', col_name):
+                continue
             cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col_name} {col_type}')
 
     conn.commit()
@@ -1124,6 +1137,8 @@ def get_projeto(codigo_projeto):
 
     for col_name, col_type in novas_colunas.items():
         if col_name not in columns:
+            if not re.match(r'^[a-zA-Z0-9_]+$', col_name):
+                continue
             cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col_name} {col_type}')
 
     conn.commit()
@@ -1311,6 +1326,8 @@ def salvar_dados_area_umedecida(codigo_projeto, dados):
 
     for col_name, col_type in novas_colunas.items():
         if col_name not in columns:
+            if not re.match(r'^[a-zA-Z0-9_]+$', col_name):
+                continue
             cursor.execute(f'ALTER TABLE projetos_metadados ADD COLUMN {col_name} {col_type}')
 
     conn.commit()
