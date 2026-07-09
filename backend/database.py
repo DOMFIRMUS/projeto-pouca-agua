@@ -1194,16 +1194,6 @@ def salvar_dados_area_sombreada(codigo_projeto, nome_projeto, largura, altura, p
     finally:
         conn.close()
 
-def obter_projeto_por_codigo(codigo_projeto):
-    conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute('SELECT * FROM projetos_metadados WHERE codigo_projeto = ?', (codigo_projeto,))
-    row = cursor.fetchone()
-    conn.close()
-    if row:
-        return dict(row)
-    return None
-
 
 
 
