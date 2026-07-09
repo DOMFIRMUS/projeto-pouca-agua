@@ -1003,7 +1003,6 @@ def insert_projeto(dados):
             dados.get('area_subunidade'),
             dados.get('data_elaboracao')
         ))
-        import sqlite3
         cursor.execute('''
             INSERT INTO projetos_metadados (codigo_projeto, nome_projeto, nome_propriedade, nome_proprietario, nome_projetista, identificacao, nome_codigo_subunidade, area_total_irrigada, area_subunidade, data_elaboracao)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -1017,7 +1016,6 @@ def insert_projeto(dados):
         conn.close()
 
 def insert_projeto_metadados(codigo_projeto, nome_projeto, largura, altura, profundidade):
-    import sqlite3
     conn = get_db_connection()
     cursor = conn.cursor()
     try:
