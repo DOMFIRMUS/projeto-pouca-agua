@@ -1,9 +1,12 @@
+import datetime
 # -*- coding: utf-8 -*-
 import math
 
 class CalculadorIrrigacao:
     def calcular_cad(self, theta_cc, theta_pmp, z):
         if float(theta_cc) < float(theta_pmp) or float(z) <= 0:
+            return 0.0
+        return (float(theta_cc) - float(theta_pmp)) * float(z) * 10.0
 
     def obter_duracao_maxima_n(self, latitude_sul, mes_index):
         if mes_index < 1 or mes_index > 12:
@@ -304,10 +307,6 @@ class CalculadorIrrigacao:
         return round(es - ea, 4)
 
     def calcular_eto_blaney_criddle(self, t_media, mes_index, latitude_sul=-22.0):
-    def calcular_eto_blaney_criddle(self, t_media, mes_index):
-        pass
-        pass
-    def calcular_eto_blaney_criddle(self, t_media, mes_index, latitude_sul=20.0):
         """
         Baseado na Tabela 3 - Percentagem diária de horas anuais de luz solar (P) para Latitude Sul.
         """
@@ -1305,6 +1304,7 @@ class CalculadorIrrigacao:
             "raw": round(raw, 2),
             "turno_rega": int(turno_rega),
             "irn": round(irn, 2)
+        }
     TABELA_STEFAN_BOLTZMANN = { 1.0: 27.70, 1.5: 27.90, 2.0: 28.11, 2.5: 28.31, 3.0: 28.52, 3.5: 28.72, 4.0: 28.93, 4.5: 29.14, 17.0: 34.75, 17.5: 34.99, 18.0: 35.24, 18.5: 35.48, 19.0: 35.72, 19.5: 35.97, 20.0: 36.21, 20.5: 36.46, 33.0: 43.08, 33.5: 43.36, 34.0: 43.64, 34.5: 43.93, 35.0: 44.21, 35.5: 44.50, 36.0: 44.79, 36.5: 45.08 }
 
     def obter_stefan_boltzmann(self, t_celsius):
@@ -1423,3 +1423,32 @@ class CalculadorIrrigacao:
             "ap": round(ap, 2),
             "pw": round(pw, 2)
         }
+
+    def calcular_k_linha_p69(self, k_constante, se_espacamento, q_vazao_media):
+        import math
+        if se_espacamento <= 0 or k_constante <= 0 or q_vazao_media < 0:
+            return 0.0
+        q_m3_h = q_vazao_media / 1000.0
+        return (k_constante / (se_espacamento ** 1.75)) * (q_m3_h ** 1.75)
+
+    def resolver_lmax_iterativo(self, pressao_h, h_var_fraction, k_linha, declividade_so, max_iter=500, tol=1e-4):
+        import math
+        L_n = 50.0
+        for _ in range(max_iter):
+            den = (k_linha * math.pow(abs(L_n), 1.75)) + declividade_so
+            if den <= 0:
+                return 0.0, 0
+
+            L_next = (pressao_h * h_var_fraction) / den
+            if abs(L_next - L_n) < tol:
+                return round(L_next, 3), 1
+            L_n = L_next
+
+        return round(L_n, 3), 0
+
+    def verificar_criterio_perfil_ii_a(self, declividade_so, k_linha, comprimento_l):
+        import math
+        if k_linha <= 0 or comprimento_l <= 0:
+            return False
+        val = declividade_so / (k_linha * math.pow(abs(comprimento_l), 1.75))
+        return 0 < val < 1
