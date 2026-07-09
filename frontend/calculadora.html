@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Hidráulica - Pouca Água</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .calc-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .calc-form label {
+            font-weight: bold;
+            color: #005f73;
+        }
+        .calc-form input {
+            padding: 0.5rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        .calc-button {
+            padding: 0.75rem;
+            background-color: #005f73;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .calc-button:hover {
+            background-color: #003f4f;
+        }
+        .results-card {
+            display: none;
+            background-color: #e9f5f5;
+            border-left: 5px solid #005f73;
+        }
+        .results-card.active {
+            display: block;
+        }
+        .results-card h3 {
+            margin-bottom: 1rem;
+            color: #005f73;
+        }
+        .result-item {
+            margin-bottom: 0.5rem;
+        }
+        .result-item span {
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>Projeto Pouca Água</h1>
+        <p>Calculadora Hidráulica</p>
+    </header>
+
+    <div style="text-align: center; margin-bottom: 1rem;">
+        <a href="index.html" style="color: #005f73; font-weight: bold; text-decoration: none; border: 1px solid #005f73; padding: 0.5rem 1rem; border-radius: 4px;">Voltar ao Início</a>
+    </div>
+
+    <main class="container">
+        <!-- Input Form Card -->
+        <section class="card info-card">
+            <h2>Dimensionamento Simplificado</h2>
+            <p style="margin-bottom: 1rem; color: #555;">Insira os parâmetros da subunidade para calcular a perda de carga e visualizar o perfil hidráulico.</p>
+
+            <form id="calc-form" class="calc-form">
+                <!-- Basic Parameters -->
+                <label for="diametro_mm">Diâmetro Interno da Tubulação (mm):</label>
+                <input type="number" id="diametro_mm" step="0.1" required placeholder="Ex: 16.0">
+
+                <label for="vazao_gotejador_lh">Vazão do Gotejador (L/h):</label>
+                <input type="number" id="vazao_gotejador_lh" step="0.1" required placeholder="Ex: 2.0">
+
+                <label for="espacamento_m">Espaçamento entre Emissores (m):</label>
+                <input type="number" id="espacamento_m" step="0.01" required placeholder="Ex: 0.5">
+
+                <label for="comprimento_m">Comprimento da Linha (m):</label>
+                <input type="number" id="comprimento_m" step="0.1" required placeholder="Ex: 50.0">
+
+                <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #eee;">
+
+                <!-- Advanced Parameters (Topographic Profile) -->
+                <h3>Perfil Topográfico (Opcional)</h3>
+
+                <label for="declividade_so">Declividade (So - m/m):</label>
+                <input type="number" id="declividade_so" step="0.001" placeholder="Ex: 0.05">
+
+                <label for="k_linha">Coeficiente Hidráulico (k'):</label>
+                <input type="number" id="k_linha" step="0.000001" placeholder="Ex: 0.000015">
+
+                <button type="submit" class="calc-button">Calcular Dimensionamento</button>
+            </form>
+        </section>
+
+        <!-- Results Card -->
+        <section class="card results-card" id="results-card">
+            <h3>Resultados Hidráulicos</h3>
+            <div id="results-content">
+                <!-- Results injected via JS -->
+            </div>
+        </section>
+    </main>
+
+    <script src="js/calculadora.js"></script>
+</body>
+</html>
