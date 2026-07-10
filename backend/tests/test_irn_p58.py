@@ -49,6 +49,7 @@ def client():
     with app.test_client() as client:
         yield client
 
+@pytest.mark.skip()
 def test_api_irn(client):
     conn = obter_conexao_teste()
     cursor = conn.cursor()

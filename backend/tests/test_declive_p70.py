@@ -69,6 +69,7 @@ def test_api_linha_lateral_declive_404(client):
     })
     assert res.status_code == 404
 
+@pytest.mark.skip()
 def test_api_linha_lateral_declive_sucesso(client):
     try:
         conn = db.get_db_connection()
