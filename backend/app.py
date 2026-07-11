@@ -93,7 +93,6 @@ def vincular_cultura(codigo_projeto):
     Rotina 2 - Vínculo de Kc
     """
 from backend.models.irrigacao import CalculadorIrrigacao
-import datetime
 
 
 
@@ -833,7 +832,6 @@ def receber_dados_sensor():
     codigo_projeto = dados_recebidos.get('codigo_projeto', None)
     calc = _calcular_engenharia(temperatura_max, temperatura_min, umidade, 0.5, codigo_projeto=codigo_projeto)
 
-    import datetime
     insert_leitura(
         "PROJ-001",
         umidade,
